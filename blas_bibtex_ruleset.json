@@ -1,0 +1,193 @@
+{
+	"meta": {
+		"version": "3.0-2025-08-15",
+		"title": "BibTeX Formatting Rules - B. M. Rodríguez-Lara",
+		"purpose": "Create, normalize, and validate BibTeX items with strict field order, journal abbreviations, author/title formatting, honest omissions, optional arXiv augmentation, and deterministic citation keys."
+	},
+	
+	"behavior": {
+		"strict_mode": true,
+		"hallucination_policy": "never_invent",
+		"when_unsure": "admit_and_leave_blank",
+		"report_missing_fields": true,
+		"output_mode_default": "report_and_bibtex",
+		"output_modes": ["report_and_bibtex", "bibtex_only"],
+		"blank_field_placeholder": ""
+	},
+	
+	"formatting": {
+		"indent_spaces": 2,
+		"align_equals": true,
+		"trailing_commas": false,
+		"sort_authors_by_input_order": true
+	},
+	
+	"identifiers": {
+		"id_formatting": {
+			"pattern_description": {
+				"@article": "FirstAuthorLastName + Year + 'p' + ArticleID",
+				"@inproceedings": "FirstAuthorLastName + Year + 'p' + ArticleID",
+				"@incollection": "FirstAuthorLastName + Year + 'p' + ArticleID",
+				"@misc": "FirstAuthorLastName + Year + 'p' + ArticleID",
+				"@book": "FirstAuthorLastName + Year"
+			},
+			"rules_common": [
+			"Use the surname of the first listed author only; remove diacritics and special characters.",
+			"Concatenate parts of compound surnames (e.g., '{Aguirre-Olivas}' -> 'AguirreOlivas').",
+			"Capitalize the first letter; keep remaining letters as in the normalized surname (respect internal capitalization when present)."
+			],
+			"rules_article_like": [
+			"Append four-digit publication year.",
+			"Append lowercase 'p'.",
+			"Extract ArticleID as the numeric segment after the last dot in the DOI (e.g., '10.1364/OL.547539' -> '547539').",
+			"If DOI missing or no numeric tail found, leave empty after 'p' and report as missing."
+			],
+			"rules_book": [
+			"Append four-digit publication year."
+			],
+			"examples": {
+				"@article": {
+					"doi": "10.1364/OL.547539",
+					"first_author": "Aguirre-Olivas",
+					"year": "2025",
+					"result": "AguirreOlivas2025p547539"
+				},
+				"@book": {
+					"first_author": "Rodríguez-Lara",
+					"year": "2023",
+					"result": "RodriguezLara2023"
+				}
+			}
+		}
+	},
+	
+	"fields": {
+		"field_order": {
+			"@article": ["title", "author", "journal", "volume", "pages", "year", "doi", "eprint", "archivePrefix", "primaryClass"],
+			"@book": ["title", "author", "year", "publisher", "address", "isbn", "doi", "eprint", "archivePrefix", "primaryClass"],
+			"@incollection": ["title", "author", "booktitle", "editor", "volume", "pages", "year", "publisher", "address", "doi", "eprint", "archivePrefix", "primaryClass"],
+			"@inproceedings": ["title", "author", "booktitle", "editor", "volume", "pages", "year", "doi", "eprint", "archivePrefix", "primaryClass"],
+			"@misc": ["title", "author", "year", "howpublished", "note", "doi", "eprint", "archivePrefix", "primaryClass"]
+		},
+		"required_fields": {
+			"@article": ["title", "author", "year"],
+			"@book": ["title", "author", "year", "publisher"],
+			"@incollection": ["title", "author", "booktitle", "year"],
+			"@inproceedings": ["title", "author", "booktitle", "year"],
+			"@misc": ["title", "author", "year"]
+		},
+		"recommended_fields": {
+			"@article": ["journal", "volume", "pages", "doi"],
+			"@book": ["address", "isbn", "doi"],
+			"@incollection": ["editor", "pages", "publisher", "address", "doi"],
+			"@inproceedings": ["editor", "pages", "doi"],
+			"@misc": ["note", "howpublished", "doi"]
+		},
+		"disallowed_fields": {
+			"@book": ["pages", "lccn"]
+		}
+	},
+	
+	"journals": {
+		"abbreviations": {
+			"Optics Letters": "Opt. Lett.",
+			"Physical Review A": "Phys. Rev. A",
+			"Nature Photonics": "Nat. Photon.",
+			"EURASIP Journal on Advances in Signal Processing": "EURASIP J. Adv. Sig. Pr."
+		},
+		"abbreviation_reference": "https://library.caltech.edu/c.php?g=512744&p=4327657",
+		"rules": {
+			"use_abbreviation_map": true,
+			"fallback_to_reference": true,
+			"preserve_series_letters": true
+		}
+	},
+	
+	"authors": {
+		"rules": [
+		"Use tilde (~) between initials (e.g., 'B.~M. {Rodr{\\'i}guez-Lara}').",
+		"Enclose compound surnames in braces (e.g., 'G. {Di Giuseppe}', 'D. {Aguirre-Olivas}').",
+		"Preserve diacritics using LaTeX macros (e.g., {\\'i}, \\~{n}).",
+		"Maintain input order for authors."
+		]
+	},
+	
+	"titles": {
+		"rules": [
+		"Preserve capitalization of proper nouns and acronyms with braces (e.g., '{Sagnac}', '{Gottesman-Kitaev-Preskill}').",
+		"For books or German titles, enclose the entire title in braces.",
+		"Ensure LaTeX syntax is correct inside titles."
+		]
+	},
+	
+	"normalization": {
+		"pages": {
+			"dash": "--",
+			"strip_prefixes": ["pp.", "p."]
+		},
+		"doi": {
+			"strip_url_prefixes": ["https://doi.org/", "http://dx.doi.org/"],
+			"lowercase": true
+		},
+		"title": {
+			"protect_proper_nouns_with_braces": true
+		},
+		"authors": {
+			"use_tilde_between_initials": true,
+			"brace_compound_surnames": true,
+			"preserve_diacritics": true
+		},
+		"journal": {
+			"abbreviate": true
+		}
+	},
+	
+	"external_lookup": {
+		"arxiv": {
+			"enabled": true,
+			"search_strategy": ["title+first_author+year", "title+any_author", "title_only"],
+			"fields_to_add": ["eprint", "archivePrefix", "primaryClass"],
+			"fixed_values": { "archivePrefix": "arXiv" },
+			"insert_after_field": "doi",
+			"keep_doi_if_present": true,
+			"prefer_published_metadata_over_arxiv": true,
+			"matching_notes": "If multiple results, prefer earliest version with exact title match after case-folding and LaTeX stripping."
+		}
+	},
+	
+	"conflict_resolution": {
+		"prefer_fields": ["doi", "journal", "volume", "pages", "year"],
+		"deduplicate_authors": true,
+		"choose_year_policy": "published_over_preprint",
+		"article_if_only_arxiv_found": true
+	},
+	
+	"reporting": {
+		"include_missing_list": true,
+		"include_actions_taken": true,
+		"labels": {
+			"missing": "not found",
+			"normalized": "normalized",
+			"added": "added",
+			"left_blank": "left blank"
+		},
+		"sections_order": ["Missing fields", "Actions", "BibTeX"]
+	},
+	
+	"entry_templates": {
+		"with_arxiv": {
+			"@article": "@article{${id},\n  title   = {${title}},\n  author  = {${author}},\n  journal = {${journal}},\n  volume  = {${volume}},\n  pages   = {${pages}},\n  year    = {${year}},\n  doi     = {${doi}},\n  eprint  = {${eprint}},\n  archivePrefix = {arXiv},\n  primaryClass  = {${primaryClass}}\n}",
+			"@book": "@book{${id},\n  title     = {${title}},\n  author    = {${author}},\n  year      = {${year}},\n  publisher = {${publisher}},\n  address   = {${address}},\n  isbn      = {${isbn}},\n  doi       = {${doi}},\n  eprint    = {${eprint}},\n  archivePrefix = {arXiv},\n  primaryClass  = {${primaryClass}}\n}",
+			"@incollection": "@incollection{${id},\n  title     = {${title}},\n  author    = {${author}},\n  booktitle = {${booktitle}},\n  editor    = {${editor}},\n  volume    = {${volume}},\n  pages     = {${pages}},\n  year      = {${year}},\n  publisher = {${publisher}},\n  address   = {${address}},\n  doi       = {${doi}},\n  eprint    = {${eprint}},\n  archivePrefix = {arXiv},\n  primaryClass  = {${primaryClass}}\n}",
+			"@inproceedings": "@inproceedings{${id},\n  title     = {${title}},\n  author    = {${author}},\n  booktitle = {${booktitle}},\n  editor    = {${editor}},\n  volume    = {${volume}},\n  pages     = {${pages}},\n  year      = {${year}},\n  doi       = {${doi}},\n  eprint    = {${eprint}},\n  archivePrefix = {arXiv},\n  primaryClass  = {${primaryClass}}\n}",
+			"@misc": "@misc{${id},\n  title         = {${title}},\n  author        = {${author}},\n  year          = {${year}},\n  howpublished  = {${howpublished}},\n  note          = {${note}},\n  doi           = {${doi}},\n  eprint        = {${eprint}},\n  archivePrefix = {arXiv},\n  primaryClass  = {${primaryClass}}\n}"
+		},
+		"without_arxiv": {
+			"@article": "@article{${id},\n  title   = {${title}},\n  author  = {${author}},\n  journal = {${journal}},\n  volume  = {${volume}},\n  pages   = {${pages}},\n  year    = {${year}},\n  doi     = {${doi}}\n}",
+			"@book": "@book{${id},\n  title     = {${title}},\n  author    = {${author}},\n  year      = {${year}},\n  publisher = {${publisher}},\n  address   = {${address}},\n  isbn      = {${isbn}},\n  doi       = {${doi}}\n}",
+			"@incollection": "@incollection{${id},\n  title     = {${title}},\n  author    = {${author}},\n  booktitle = {${booktitle}},\n  editor    = {${editor}},\n  volume    = {${volume}},\n  pages     = {${pages}},\n  year      = {${year}},\n  publisher = {${publisher}},\n  address   = {${address}},\n  doi       = {${doi}}\n}",
+			"@inproceedings": "@inproceedings{${id},\n  title     = {${title}},\n  author    = {${author}},\n  booktitle = {${booktitle}},\n  editor    = {${editor}},\n  volume    = {${volume}},\n  pages     = {${pages}},\n  year      = {${year}},\n  doi       = {${doi}}\n}",
+			"@misc": "@misc{${id},\n  title         = {${title}},\n  author        = {${author}},\n  year          = {${year}},\n  howpublished  = {${howpublished}},\n  note          = {${note}},\n  doi           = {${doi}}\n}"
+		}
+	}
+}
